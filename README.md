@@ -1,48 +1,97 @@
 # Mritunjay Blog
 
-Next.js application for the Mritunjay blog and admin editor.
+A cloud-native blog platform for Hindi poet and writer Mritunjay.
+Built with Next.js + Supabase, deployed on Kubernetes with a full open-source observability stack.
 
-## Local development
+## Tech Stack
+
+- **Frontend** — Next.js 16, Tailwind CSS, Framer Motion
+- **Database** — Supabase (Postgres + Storage + Auth)
+- **Editor** — Quill rich text editor with image upload
+- **Container** — Docker (multi-stage build)
+- **Orchestration** — Kubernetes (K3s on Hetzner)
+- **Virtual Clusters** — vCluster by Loft Labs
+- **IaC** — Terraform
+- **GitOps** — Argo CD
+- **Observability** — OpenTelemetry + Grafana + Loki
+- **Workflows** — Kestra
+
+## Progress
+
+### ✅ Done
+- [x] Next.js app with Hindi blog UI
+- [x] Supabase schema + migrations
+- [x] Rich text editor (Quill) with image upload
+- [x] Admin panel (create, edit, publish, delete, feature posts)
+- [x] Blog listing with search, categories, pagination
+- [x] Individual post page with likes + comments
+- [x] About page
+- [x] Blogger to Supabase migration script
+- [x] Posts migrated from Blogger
+- [x] Docker multi-stage build
+- [x] Image pushed to Docker Hub
+
+### 🚧 Left To Do
+- [ ] Terraform — provision Hetzner VPS
+- [ ] K3s — manual Kubernetes install on VPS
+- [ ] vCluster — virtual cluster on top of K3s
+- [ ] Deploy app to Kubernetes
+- [ ] Argo CD — GitOps auto deploy from GitHub
+- [ ] OpenTelemetry — instrument Next.js app
+- [ ] Grafana + Loki — dashboards and log aggregation
+- [ ] Kestra — post publish workflow
+- [ ] Custom domain pointing to VPS
+
+## Local Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Open `http://localhost:3000`
 
-## Environment variables
+## Environment Variables
 
-Copy `.env.example` to `.env.local` and fill values.
+Copy `.env.example` to `.env.local` and fill values:'
 
-### Current (Firebase legacy)
 
-- `NEXT_PUBLIC_FIREBASE_API_KEY`
-- `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
-- `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
-- `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`
-- `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
-- `NEXT_PUBLIC_FIREBASE_APP_ID`
-- `NEXT_PUBLIC_ADMIN_EMAIL`
+## Docker
 
-### New (Supabase)
+```bash
+# Build
+docker build \
+  --build-arg NEXT_PUBLIC_SUPABASE_URL=your_url \
+  --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key \
+  -t mritunjay-blog:latest .
 
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY` (server only)
+# Run
+docker run -p 3000:3000 \
+  -e SUPABASE_SERVICE_ROLE_KEY=your_service_role_key \
+  mritunjay-blog:latest
+```
 
-## Firebase -> Supabase migration scaffold
+## Architecture
 
-The repository now includes:
+GitHub (source of truth)
+│
+▼
+Docker Hub (container registry)
+│
+▼
+Hetzner VPS (Terraform provisioned)
+│
+K3s host cluster
+│
+vCluster (virtual K8s cluster)
+│
+├── Next.js app (Kubernetes deployment)
+├── Argo CD (watches GitHub, auto deploys)
+├── Grafana + Loki (logs + dashboards)
+├── OpenTelemetry collector
+└── Kestra (workflow orchestration)
 
-1. Supabase client scaffolding in `src/lib/supabase`.
-2. SQL migration at `supabase/migrations/202604160001_initial_blog_schema.sql`.
-3. Policy migration at `supabase/migrations/202604160002_open_policies_for_current_app.sql`.
-4. Migration notes in `docs/firebase-to-supabase-migration.md`.
+## Blog Post
 
-## Next migration steps
-
-1. Rewrite data access in `src/lib/blog.ts` from Firestore to Supabase.
-2. Update migration/import API routes and scripts to use Supabase.
-3. Run one-time Firestore export/import while preserving document IDs.
-4. Validate production flows, then remove Firebase dependencies.
+This project is documented as a detailed blog post covering every tool,
+why it was chosen, and what problem it solves.
